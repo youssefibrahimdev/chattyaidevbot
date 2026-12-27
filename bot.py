@@ -197,12 +197,16 @@ def remember(chat_id: str, user_text: str, reply: str) -> None:
     box.append({"role": "assistant", "content": reply})
 
 
-HELP_TEXT = (
-    "أهلاً يوسف 👋\n"
-    "ابعتلي أي سؤال وأنا أرد عليك.\n\n"
-    "/reset مسح الذاكرة\n"
-    "/id معرف الشات بتاعك"
-)
+def help_text(first_name: str = "") -> str:
+    """ترحيب باسم صاحب الشات من تليجرام، ورسالة عامة لو الاسم مش موجود."""
+    name = (first_name or "").strip()
+    head = ("أهلاً يا %s 👋" % name) if name else "أهلاً 👋"
+    return (
+        head
+        + "\nابعتلي أي سؤال وأنا أرد عليك.\n\n"
+        "/reset مسح الذاكرة\n"
+        "/id معرف الشات بتاعك"
+    )
 
 
 def handle_update(update: dict) -> None:
@@ -232,6 +236,9 @@ def handle_update(update: dict) -> None:
         log("refused stranger chat", chat_key)
         return
 
+    sender = msg.get("from") or {}
+    first_name = sender.get("first_name") or ""
+
     text = (msg.get("text") or "").strip()
     if not text:
         if msg.get("voice") or msg.get("audio"):
@@ -244,7 +251,7 @@ def handle_update(update: dict) -> None:
 
     low = text.lower()
     if low.startswith("/start") or low.startswith("/help"):
-        send_text(chat_id, HELP_TEXT)
+        send_text(chat_id, help_text(first_name))
         return
     if low.startswith("/reset"):
         history.pop(chat_key, None)
