@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: chattyaidevbot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 bot.py
+    envVars:
+      - key: MODE
+        value: webhook
+      - key: AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: AI_MODEL
+        value: openai/gpt-oss-20b
+      - key: HISTORY_TURNS
+        value: "12"
+      - key: MAX_REPLY_TOKENS
+        value: "700"
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: AI_API_KEY
+        sync: false
